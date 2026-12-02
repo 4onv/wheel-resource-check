@@ -1,0 +1,1 @@
+"""Wheel Resource Check tests."""
