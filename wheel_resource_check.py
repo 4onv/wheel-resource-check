@@ -29,9 +29,10 @@ def checked_path(name):
 
 def wheel_identity(path):
     fields = path.stem.split('-')
-    if path.suffix != '.whl' or len(fields) not in (5, 6) or any(
-        not re.fullmatch(r'[A-Za-z0-9_.]+', field) for field in fields
-    ):
+    if (path.suffix != '.whl' or len(fields) not in (5, 6)
+            or not re.fullmatch(r'(?:[0-9]+!)?[A-Za-z0-9_.]+(?:\+[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?', fields[1])
+            or any(not re.fullmatch(r'[A-Za-z0-9_.]+', field)
+                   for field in [fields[0], *fields[2:]])):
         raise ValueError(f'invalid wheel filename {path.name!r}')
     return tuple(fields[:2])
 
@@ -151,13 +152,13 @@ def check_wheels(paths, contract):
     }
 
 
-def make_demo(directory, *, repaired=False):
+def make_demo(directory, *, repaired=False, version='1.0'):
     """Write two installable synthetic wheels without a build dependency."""
     import base64
     import csv
     import io
 
-    distribution = 'example_catalog-1.0'
+    distribution = f'example_catalog-{version}'
     paths = []
     for build in (1, 2):
         wheel_path = Path(directory) / f'{distribution}-{build}-py3-none-any.whl'
@@ -168,7 +169,7 @@ def make_demo(directory, *, repaired=False):
                 b'{"synthetic":true,"edition":1}\n' if build == 1 or repaired
                 else b'{"synthetic":true,"edition":2}\n',
             dist_info + 'METADATA':
-                b'Metadata-Version: 2.1\nName: example-catalog\nVersion: 1.0\n',
+                f'Metadata-Version: 2.1\nName: example-catalog\nVersion: {version}\n'.encode(),
             dist_info + 'WHEEL':
                 f'Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\nBuild: {build}\n'.encode(),
         }

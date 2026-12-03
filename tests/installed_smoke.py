@@ -19,7 +19,7 @@ print(int(skill.is_file()), hashlib.sha256(catalog.read_bytes()).hexdigest())
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    wheels, contract = make_demo(root)
+    wheels, contract = make_demo(root, version='2!1.0+local.1')
     report = check_wheels(wheels, contract)
     missing = {row['wheel'] for row in report['missing']}
     hashes = {name: group['sha256'] for group in report['differences'][0]['groups']

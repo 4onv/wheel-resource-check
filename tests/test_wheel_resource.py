@@ -41,6 +41,14 @@ class WheelResourceTests(unittest.TestCase):
         self.assertTrue(check_wheels(self.wheels, self.contract)['passed'])
         self.assertTrue(check_wheels(self.wheels[:1], {'required': self.contract['required']})['passed'])
 
+    def test_supports_epoch_and_local_version_in_artifact_names(self):
+        wheels, contract = make_demo(self.root, repaired=True, version='2!1.0+linux.1')
+        result = check_wheels(wheels, contract)
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['version'], '2!1.0+linux.1')
+        with self.assertRaisesRegex(ValueError, 'share a distribution'):
+            check_wheels([self.wheels[0], wheels[1]], contract)
+
     def test_platlib_projects_to_installed_path_and_scripts_do_not(self):
         stem = 'example_catalog-1.0.data'
         with zipfile.ZipFile(self.wheels[0], 'a') as wheel:

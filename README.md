@@ -35,6 +35,8 @@ python wheel_resource_check.py check --contract wheel-resources.json dist/my_pac
 - `identical` also requires presence and compares file contents. It needs at least two wheels. Exact byte equality includes line endings and whitespace.
 - `--json` returns format version 1 with missing paths and differences grouped by hash. Input paths are reported using wheel filenames.
 
+Wheel filenames must have the same distribution and version text. Versions with an epoch or a local build label, such as `2!1.0+cpu`, are accepted.
+
 Exit **0** means the contract passed, **1** means required paths are missing or differ, and **2** means the inputs are invalid or unreadable. The illustrative `demo` exits 0 after reporting its simulated release failure.
 
 ## Scope
